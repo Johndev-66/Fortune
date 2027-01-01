@@ -1,267 +1,785 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>四福老虎機 (Player)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at top, #450a0a, #180404 70%);
-      color: #fef3c7;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-    .card {
-      width: 100%;
-      max-width: 460px;
-      background: rgba(28, 6, 6, 0.94);
-      border: 2px solid #eab308;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-    }
-    h1 { text-align: center; font-size: 20px; color: #fde047; margin-bottom: 4px; }
-    .sub { text-align: center; font-size: 12px; color: #fca5a5; margin-bottom: 14px; }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    input, select, button {
-      border-radius: 10px;
-      border: 1px solid #ca8a04;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    input, select { flex: 1; background: #2a0909; color: #fffbeb; min-width: 110px; }
-    button {
-      background: linear-gradient(180deg, #facc15, #ca8a04);
-      color: #2a0909;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.secondary { background: #7f1d1d; color: #fef3c7; border-color: #f59e0b; }
-    .hud { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 12px 0; text-align: center; }
-    .box {
-      background: #2a0909;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-    }
-    .box strong { display: block; font-size: 20px; color: #fde047; margin-top: 2px; }
-    .reels {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      background: #0f0303;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid #f59e0b;
-      margin-bottom: 12px;
-    }
-    .reel {
-      height: 74px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      background: #2b0a0a;
-      border-radius: 10px;
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      transition: transform 0.1s ease;
-    }
-    .reel.spinning { transform: scale(0.92); border-color: #fde047; }
-    .status { min-height: 22px; text-align: center; font-size: 14px; color: #fde68a; margin-bottom: 10px; }
-    .topup-box {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #2a0909;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .topup-left { display: flex; align-items: center; gap: 10px; }
-    .viber-badge {
-      width: 34px; height: 34px; border-radius: 10px; background: #7360f2;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .topup-title { font-size: 12px; color: #fca5a5; }
-    .topup-phone { font-size: 14px; font-weight: 700; color: #fde047; }
-    .topup-link {
-      text-decoration: none; background: #7360f2; color: #fff;
-      font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 8px; white-space: nowrap;
-    }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3b0808">
+<title>Jackpot ပေါက်စို့ - Player</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --gold: #f6d36b;
+  --cream: #fff0c3;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
+  background:
+    linear-gradient(180deg, rgba(24,3,5,.18), rgba(24,3,5,.72)),
+    url("background.jpg") center top / cover fixed no-repeat,
+    #250407;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 12px;
+}
+
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 25%, rgba(20,0,2,.38));
+  pointer-events: none;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  min-height: min(900px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.brand {
+  text-align: center;
+  padding: 12px 8px;
+  text-shadow: 0 2px 5px #260000, 0 0 16px #ffb52c;
+}
+
+.brand h1 {
+  color: #ffe08a;
+  font-size: clamp(24px, 6vw, 34px);
+  line-height: 1.35;
+  font-weight: 900;
+  -webkit-text-stroke: .35px #7a2c08;
+}
+
+.brand p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #ffe7bd;
+  font-weight: 700;
+}
+
+.panel {
+  width: min(100%, 420px);
+  margin: 0 auto 5px;
+  padding: 17px 16px 14px;
+  border: 3px solid #d9a63f;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(92,8,18,.96), rgba(39,4,9,.97));
+  box-shadow: 0 0 0 2px rgba(255,225,137,.18),
+              0 14px 34px #0009,
+              inset 0 0 22px #ffbe411a;
+}
+
+.panel-heading {
+  text-align: center;
+  color: #ffe69a;
+  font-size: 17px;
+  font-weight: 850;
+  margin-bottom: 13px;
+  text-shadow: 0 2px 4px #210000;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+input, select, button {
+  border-radius: 12px;
+  border: 1.5px solid #d9a63f;
+  padding: 13px;
+  font: inherit;
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  color: #fff5d9;
+  background: rgba(42,5,11,.96);
+  outline: none;
+  box-shadow: inset 0 2px 8px #0004;
+}
+
+input::placeholder {
+  color: #e9cba0;
+  opacity: 1;
+}
+
+input:focus, select:focus {
+  border-color: #ffe69a;
+  box-shadow: 0 0 0 3px #ffd66b29;
+}
+
+button {
+  color: #4b1707;
+  font-weight: 900;
+  cursor: pointer;
+  background: linear-gradient(180deg,#fff0a1,#e4a92e 58%,#a95a0b);
+  box-shadow: inset 0 1px #ffffff99, 0 4px 10px #0005;
+}
+
+button:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: linear-gradient(#9c2630,#5d0b14);
+  color: #ffedc1;
+}
+
+.enter-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 19px;
+  border-radius: 14px;
+  margin-top: 3px;
+}
+
+.tiny-en {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-top: 1px;
+  opacity: .8;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.player-row {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.player-name {
+  font-weight: 800;
+  color: #ffe18b;
+  overflow-wrap: anywhere;
+}
+
+.hud {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  text-align: center;
+}
+
+.box {
+  background: linear-gradient(135deg,#2d050afc,#5c0c13f2);
+  border: 1px solid #ffda78a6;
+  border-radius: 13px;
+  padding: 11px;
+  font-size: 13px;
+  color: #f8dfad;
+}
+
+.box strong {
+  display: block;
+  color: #ffe17c;
+  font-size: 27px;
+  margin-top: 3px;
+  text-shadow: 0 2px 5px #4c1700;
+}
+
+.reels {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 7px;
+  background: #1c0206f5;
+  padding: 11px;
+  border-radius: 14px;
+  border: 1.5px solid #e8b94f;
+  margin-bottom: 12px;
+}
+
+.reel {
+  height: clamp(62px,16vw,78px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(26px,7vw,35px);
+  background: linear-gradient(145deg,#5c1018,#28050a);
+  border-radius: 11px;
+  border: 1px solid #ffde878c;
+  box-shadow: inset 0 0 12px #0006;
+  transition: transform .1s,border-color .1s;
+}
+
+.reel.spinning {
+  transform: scale(.93);
+  border-color: #fff0a0;
+}
+
+.status {
+  min-height: 24px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 750;
+  color: #ffe6a0;
+  margin: 5px 0 10px;
+  text-shadow: 0 2px 4px #260000;
+}
+
+.spin-row {
+  display: grid;
+  grid-template-columns: minmax(95px,.8fr) 1.4fr;
+}
+
+.spin-row select {
+  min-width: 0;
+}
+
+.spin-btn {
+  font-size: 18px;
+  letter-spacing: 1px;
+  min-height: 50px;
+}
+
+.topup-box {
+  margin-top: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(120deg,#41060efc,#6b0f19f5);
+  border: 1.5px solid #d8a544;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.topup-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.viber-badge {
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  background: linear-gradient(145deg,#9b82ff,#5540bd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #ffffff80;
+  box-shadow: 0 3px 8px #0006;
+}
+
+.topup-title {
+  font-size: 11px;
+  color: #ffe0b5;
+  line-height: 1.45;
+}
+
+.topup-phone {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffe17d;
+  overflow-wrap: anywhere;
+}
+
+.topup-link {
+  text-decoration: none;
+  background: linear-gradient(#8e7aff,#5540c6);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 9px 12px;
+  border-radius: 9px;
+  white-space: nowrap;
+  border: 1px solid #c7baff;
+}
+
+.fine-print {
+  text-align: center;
+  color: #ffe8becf;
+  font-size: 10px;
+  margin-top: 8px;
+}
+
+@media(min-width:600px) {
+  body { padding: 24px; }
+  .page { min-height: min(920px,calc(100vh - 48px)); }
+  .panel { padding: 20px; }
+}
+
+@media(max-height:700px) {
+  body { align-items: flex-start; }
+  .page { min-height: auto; }
+  .brand { padding-top: 3px; }
+}
+</style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>🏮 四福老虎機 (Coin Demo)</h1>
-    <div class="sub">Server-backed virtual coins</div>
+<main class="page">
 
-    <div id="authBox">
-      <div class="row">
-        <input id="userName" placeholder="Name" />
-        <input id="userPass" type="password" placeholder="Password" />
-      </div>
-      <button id="loginBtn" style="width:100%">Login / Register</button>
+<header class="brand">
+  <h1>🏮 Jackpot ပေါက်စို့</h1>
+  <p>အခွင့်အရေးကြီး အပြည့်နဲ့</p>
+</header>
+
+<section class="panel">
+
+<div id="authBox">
+  <div class="panel-heading">
+    👑 ကံစမ်းရန် အကောင့်ဝင်ပါ 👑
+  </div>
+
+  <div class="row">
+    <input id="userName"
+      autocomplete="username"
+      placeholder="👤 အမည် / Username">
+  </div>
+
+  <div class="row">
+    <input id="userPass"
+      type="password"
+      autocomplete="current-password"
+      placeholder="🔒 လျှို့ဝှက်နံပါတ် / Password">
+  </div>
+
+  <button id="loginBtn" class="enter-btn">
+    ဝင်မည်
+    <span class="tiny-en">ENTER</span>
+  </button>
+</div>
+
+<div id="gameBox" class="hidden">
+
+  <div class="row player-row">
+    <div>
+      Player:
+      <strong class="player-name" id="who"></strong>
     </div>
+    <button id="logoutBtn" class="secondary">Logout</button>
+  </div>
 
-    <div id="gameBox" class="hidden">
-      <div class="row" style="align-items:center; justify-content:space-between;">
-        <div>Player: <strong id="who"></strong></div>
-        <button id="logoutBtn" class="secondary">Logout</button>
-      </div>
-
-      <div class="hud">
-        <div class="box">Coins<strong id="coins">0</strong></div>
-      </div>
-
-      <div class="reels">
-        <div class="reel" id="r0">🏮</div>
-        <div class="reel" id="r1">🧧</div>
-        <div class="reel" id="r2">🐉</div>
-        <div class="reel" id="r3">🪙</div>
-      </div>
-
-      <div class="status" id="status">Select bet (100–5000) and spin</div>
-
-      <div class="row">
-        <select id="betSelect">
-          <option value="100">100</option>
-          <option value="500">500</option>
-          <option value="1000">1000</option>
-          <option value="2500">2500</option>
-          <option value="5000">5000</option>
-        </select>
-        <button id="spinBtn" style="flex:2">SPIN</button>
-      </div>
-    </div>
-
-    <div class="topup-box">
-      <div class="topup-left">
-        <div class="viber-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">
-            <path d="M19.4 3.6C17.2 1.8 13.7 1.5 11.7 1.6 7.3 1.8 3.6 5.2 3.4 9.7c-.1 2.7.9 5.3 2.8 7.2l-.6 3.5c-.1.4.3.7.7.5l3.8-1.5c1.3.4 2.6.6 4 .5 5.1-.3 9.1-4.5 9.1-9.6 0-2.7-1.1-5.2-2.6-7.2zm-1.7 11.6c-.4.9-1.5 1.4-2.4 1.3-2.5-.2-5-1.4-7-3.4-2-2-3.2-4.5-3.4-7-.1-.9.4-2 1.3-2.4.4-.2.9-.1 1.2.2l1.4 1.8c.3.4.3.9 0 1.3l-.6.8c.7 1.2 1.7 2.2 2.9 2.9l.8-.6c.4-.3.9-.3 1.3 0l1.8 1.4c.3.3.4.8.2 1.2z"/>
-          </svg>
-        </div>
-        <div>
-          <div class="topup-title">Coin ဖြည့်ရန် Viber ဆက်သွယ်ပါ</div>
-          <div class="topup-phone" id="viberPhoneText">09-123456789</div>
-        </div>
-      </div>
-      <a class="topup-link" id="viberChatLink" href="viber://chat?number=%2B959123456789">Chat</a>
+  <div class="hud">
+    <div class="box">
+      🪙 လက်ကျန် Coin
+      <strong id="coins">0</strong>
     </div>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://palefnmaghmucbfjzztl.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhbGVmbm1hZ2htdWNiZmp6enRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NzQyODMsImV4cCI6MjExNDM1MDI4M30.yz6JmWN2KCZqMurcx6UOKJ1ctyBlVzpYJ4ca_zSYYUg";
-    const SYMBOLS = ["🏮", "🧧", "🐉", "🪙", "🧨"];
-    const VIBER_PHONE_DISPLAY = "09-123456789";
-    const VIBER_URI = "viber://chat?number=%2B959123456789";
+  <div class="reels">
+    <div class="reel" id="r0">🏮</div>
+    <div class="reel" id="r1">🧧</div>
+    <div class="reel" id="r2">🐉</div>
+    <div class="reel" id="r3">🪙</div>
+  </div>
 
-    const el = (id) => document.getElementById(id);
-    el("viberPhoneText").textContent = VIBER_PHONE_DISPLAY;
-    el("viberChatLink").href = VIBER_URI;
+  <div class="status" id="status">
+    အလောင်းအစား Coin ရွေးပြီး SPIN နှိပ်ပါ
+  </div>
 
-    let currentUser = null;
-    let isSpinning = false;
-    let refreshTimer = null;
+  <div class="row spin-row">
+    <select id="betSelect" aria-label="Bet amount">
+      <option value="100">100 Coin</option>
+      <option value="500">500 Coin</option>
+      <option value="1000">1000 Coin</option>
+      <option value="2500">2500 Coin</option>
+      <option value="5000">5000 Coin</option>
+    </select>
 
-    async function rpc(fn, params) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        },
-        body: JSON.stringify(params)
-      });
-      if (!res.ok) throw new Error(`RPC ${fn} failed (${res.status})`);
-      return await res.json();
+    <button id="spinBtn" class="spin-btn">
+      🎰 SPIN
+    </button>
+  </div>
+
+</div>
+
+<div class="topup-box">
+
+  <div class="topup-left">
+
+    <div class="viber-badge" aria-hidden="true">
+      <svg width="22" height="22"
+        viewBox="0 0 24 24" fill="#fff">
+        <path d="M19.4 3.6C17.2 1.8 13.7 1.5 11.7 1.6 7.3 1.8 3.6 5.2 3.4 9.7c-.1 2.7.9 5.3 2.8 7.2l-.6 3.5c-.1.4.3.7.7.5l3.8-1.5c1.3.4 2.6.6 4 .5 5.1-.3 9.1-4.5 9.1-9.6 0-2.7-1.1-5.2-2.6-7.2zm-1.7 11.6c-.4.9-1.5 1.4-2.4 1.3-2.5-.2-5-1.4-7-3.4-2-2-3.2-4.5-3.4-7-.1-.9.4-2 1.3-2.4.4-.2.9-.1 1.2.2l1.4 1.8c.3.4.3.9 0 1.3l-.6.8c.7 1.2 1.7 2.2 2.9 2.9l.8-.6c.4-.3.9-.3 1.3 0l1.8 1.4c.3.3.4.8.2 1.2z"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="topup-title">
+        Coin ဖြည့်ရန် Viber မှ ဆက်သွယ်ပါ
+      </div>
+      <div class="topup-phone" id="viberPhoneText">
+        09-123456789
+      </div>
+    </div>
+
+  </div>
+
+  <a class="topup-link" id="viberChatLink"
+    href="viber://chat?number=%2B959123456789">
+    Chat
+  </a>
+
+</div>
+
+<div class="fine-print">
+  ကံစမ်းမှုကို တာဝန်ယူ၍ ကစားပါ
+</div>
+
+</section>
+</main>
+
+<script>
+const SUPABASE_URL =
+"https://palefnmaghmucbfjzztl.supabase.co";
+
+const SUPABASE_KEY =
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InBhbGVmbm1hZ2htdWNiZmp6enRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NzQyODMsImV4cCI6MjExNDM1MDI4M30.yz6JmWN2KCZqMurcx6UOKJ1ctyBlVzpYJ4ca_zSYYUg";
+
+const SYMBOLS = ["🏮","🧧","🐉","🪙","🧨"];
+
+const VIBER_PHONE_DISPLAY = "09-123456789";
+const VIBER_URI = "viber://chat?number=%2B959123456789";
+
+const el = id => document.getElementById(id);
+
+el("viberPhoneText").textContent = VIBER_PHONE_DISPLAY;
+el("viberChatLink").href = VIBER_URI;
+
+let currentUser = null;
+let isSpinning = false;
+let refreshTimer = null;
+
+async function rpc(fn, params) {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/rpc/${fn}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      },
+      body: JSON.stringify(params)
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`RPC ${fn} failed (${res.status})`);
+  }
+
+  return await res.json();
+}
+
+const AudioCtx =
+  window.AudioContext || window.webkitAudioContext;
+
+let audioCtx = null;
+
+function initAudio() {
+  if (!AudioCtx) return;
+
+  if (!audioCtx) audioCtx = new AudioCtx();
+
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+}
+
+function tone(type, startFreq, endFreq, duration, volume) {
+  if (!AudioCtx) return;
+
+  initAudio();
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = type;
+
+  osc.frequency.setValueAtTime(
+    startFreq,
+    audioCtx.currentTime
+  );
+
+  osc.frequency.exponentialRampToValueAtTime(
+    endFreq,
+    audioCtx.currentTime + duration
+  );
+
+  gain.gain.setValueAtTime(
+    volume,
+    audioCtx.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    .001,
+    audioCtx.currentTime + duration
+  );
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playTickSound() {
+  tone("triangle",520,180,.045,.18);
+}
+
+function playStopSound() {
+  tone("sine",220,75,.09,.3);
+}
+
+function playWinSound() {
+  if (!AudioCtx) return;
+
+  initAudio();
+
+  [523.25,659.25,783.99,1046.5].forEach((freq,i) => {
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    const start = audioCtx.currentTime + i * .08;
+
+    osc.type = "sine";
+
+    osc.frequency.setValueAtTime(freq,start);
+
+    gain.gain.setValueAtTime(.2,start);
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      start + .25
+    );
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(start);
+    osc.stop(start + .26);
+  });
+}
+
+async function syncBalance() {
+  if (!currentUser || isSpinning) return;
+
+  try {
+    const data = await rpc(
+      "get_player",
+      { p_user: currentUser }
+    );
+
+    if (data && data.ok) {
+      el("coins").textContent = data.coins;
     }
 
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
-    function initAudio() {
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    }
-    function playTickSound() {
-      initAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.045);
-      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.05);
-    }
-    function playStopSound() {
-      initAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(75, audioCtx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-    }
-    function playWinSound() {
-      initAudio();
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const start = audioCtx.currentTime + i * 0.08;
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.2, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(start); osc.stop(start + 0.26);
-      });
+  } catch (_) {}
+}
+
+el("loginBtn").addEventListener("click", async () => {
+
+  const name = el("userName").value.trim();
+  const pass = el("userPass").value;
+
+  if (!name || !pass) return;
+
+  try {
+
+    const data = await rpc(
+      "auth_player",
+      {
+        p_user: name,
+        p_pass: pass
+      }
+    );
+
+    if (!data || !data.ok) {
+
+      alert(
+        data?.error === "wrong_password"
+          ? "Wrong password"
+          : "Login failed"
+      );
+
+      return;
     }
 
-    async function syncBalance() {
-      if (!currentUser || isSpinning) return;
-      try {
-        const data = await rpc("get_player", { p_user: currentUser });
-        if (data && data.ok) {
-          el("coins").textContent = data.coins;
+    currentUser = data.username;
+
+    el("who").textContent = currentUser;
+    el("coins").textContent = data.coins;
+
+    el("authBox").classList.add("hidden");
+    el("gameBox").classList.remove("hidden");
+
+    clearInterval(refreshTimer);
+
+    refreshTimer = setInterval(syncBalance,5000);
+
+  } catch (err) {
+
+    alert("Server error: " + err.message);
+
+  }
+});
+
+el("logoutBtn").addEventListener("click", () => {
+
+  currentUser = null;
+
+  clearInterval(refreshTimer);
+
+  el("gameBox").classList.add("hidden");
+  el("authBox").classList.remove("hidden");
+
+});
+
+el("spinBtn").addEventListener("click", async () => {
+
+  if (isSpinning || !currentUser) return;
+
+  const bet = Number(el("betSelect").value);
+
+  isSpinning = true;
+
+  el("spinBtn").disabled = true;
+  el("status").textContent = "Spinning...";
+
+  let result;
+
+  try {
+
+    result = await rpc(
+      "spin_slot",
+      {
+        p_user: currentUser,
+        p_bet: bet
+      }
+    );
+
+  } catch (err) {
+
+    el("status").textContent = "Connection error";
+
+    isSpinning = false;
+    el("spinBtn").disabled = false;
+
+    return;
+  }
+
+  if (!result || !result.ok) {
+
+    el("status").textContent =
+      "Coins မလုံလောက်ပါ။ Viber မှတစ်ဆင့် Coin ဖြည့်ပါ။";
+
+    isSpinning = false;
+    el("spinBtn").disabled = false;
+
+    return;
+  }
+
+  const finalRolls =
+    (result.rolls || [0,1,2,3]).map(
+      idx => SYMBOLS[idx % SYMBOLS.length]
+    );
+
+  const reelEls = [
+    el("r0"),
+    el("r1"),
+    el("r2"),
+    el("r3")
+  ];
+
+  const stopped = [false,false,false,false];
+
+  reelEls.forEach(r => {
+    r.classList.add("spinning");
+  });
+
+  const tickInterval = setInterval(() => {
+
+    playTickSound();
+
+    reelEls.forEach((r,i) => {
+
+      if (!stopped[i]) {
+        r.textContent =
+          SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      }
+
+    });
+
+  },80);
+
+  [0,1,2,3].forEach(i => {
+
+    setTimeout(() => {
+
+      stopped[i] = true;
+
+      reelEls[i].textContent = finalRolls[i];
+
+      reelEls[i].classList.remove("spinning");
+
+      playStopSound();
+
+      if (i === 3) {
+
+        clearInterval(tickInterval);
+
+        el("coins").textContent = result.coins;
+
+        const bonusMsg =
+          result.bonus > 0
+            ? ` + 50-spin bonus ${result.bonus}!`
+            : "";
+
+        if (result.payout > 0) {
+          playWinSound();
         }
-      } catch (_) {}
-    }
 
-    el("loginBtn").addEventListener("click", async () => {
-      const name = el("userName").value.trim();
-      const pass = el("userPass").value;
-      if (!name || !pass) return;
-      try {
-        const data = await rpc("auth_player", { p_user: name, p_pass: pass });
-        if (!data || !data.ok) {
-          alert(data?.error === "wrong_password" ? "Wrong password" : "Login failed");
-          return;
-        }
-        currentUser = data.username;
-        el("who").textContent = currentUser;
-        el("coins").textContent = data.coins;
-        el("authBox").classList.add("hidden");
-        el("gameBox").classList.remove("hidden");
-        clearInterval(refreshTimer);
-        refreshTimer = setInterval(syncBalance, 5000);
-      } catch (err) {
+        el("status").textContent =
+          result.payout > 0
+            ? `Win ${result.payout}${bonusMsg}`
+            : `No match${bonusMsg}`;
+
+        isSpinning = false;
+
+        el("spinBtn").disabled = false;
+      }
+
+    },450 + i * 280);
+
+  });
+
+});
+</script>
+
+</body>
+</html>
         alert("Server error: " + err.message);
       }
     });
